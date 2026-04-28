@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>R6 Operator Roulette</title>
+
+<style>
+body {
+  background: linear-gradient(135deg, #0b0f14, #111927);
+  color: white;
+  font-family: "Segoe UI", sans-serif;
+  text-align: center;
+  padding: 40px;
+}
+
+h1 {
+  font-size: 42px;
+  margin-bottom: 30px;
+}
+
+.panel {
+  background: rgba(255,255,255,0.05);
+  border-radius: 20px;
+  padding: 30px;
+  display: inline-block;
+}
+
+button {
+  padding: 14px 26px;
+  margin: 10px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+}
+
+.attacker { background: #f39c12; }
+.defender { background: #3498db; }
+.reset { background: #e74c3c; }
+
+.output {
+  margin-top: 30px;
+}
+
+.output img {
+  width: 120px;
+  display: block;
+  margin: 0 auto 10px;
+}
+
+.output div {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.counter {
+  margin-top: 15px;
+  opacity: 0.7;
+}
+</style>
+</head>
+
+<body>
+
+<h1>R6 OPERATOR ROULETTE</h1>
+
+<div class="panel">
+  <button class="attacker" onclick="roll('attacker')">ATTACKER</button>
+  <button class="defender" onclick="roll('defender')">DEFENDER</button>
+  <button class="reset" onclick="resetAll()">RESET</button>
+
+  <div class="output" id="output">
+    <img id="icon" src="" style="display:none;">
+    <div id="name">---</div>
+  </div>
+
+  <div class="counter" id="counter"></div>
+</div>
+
+<script>
+
+const attackersBase = [
+"Sledge","Thatcher","Ash","Thermite","Twitch","Montagne","Glaz","Fuze",
+"Blitz","IQ","Buck","Blackbeard","Capitao","Hibana","Jackal","Ying",
+"Zofia","Dokkaebi","Lion","Finka","Maverick","Nomad","Gridlock","Nokk",
+"Amaru","Kali","Iana","Ace","Zero","Flores","Osa","Sens","Grim","Brava","Ram",
+"Solid Snake"
+];
+
+const defendersBase = [
+"Smoke","Mute","Castle","Pulse","Doc","Rook","Kapkan","Tachanka",
+"Jager","Bandit","Frost","Valkyrie","Caveira","Echo","Mira","Lesion",
+"Ela","Vigil","Maestro","Alibi","Clash","Kaid","Mozzie","Warden",
+"Goyo","Wamai","Oryx","Melusi","Aruni","Thunderbird","Thorn","Azami",
+"Solis","Fenrir","Tubarao"
+];
+
+// ICON BASE (community CDN)
+function getIcon(name) {
+  return `https://r6operators.marcopixel.eu/operators/${name.toLowerCase().replace(/ /g, "")}.png`;
+}
+
+let attackers, defenders;
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function save() {
+  localStorage.setItem('atk', JSON.stringify(attackers));
+  localStorage.setItem('def', JSON.stringify(defenders));
+}
+
+function load() {
+  attackers = JSON.parse(localStorage.getItem('atk'));
+  defenders = JSON.parse(localStorage.getItem('def'));
+  if (!attackers || !defenders) resetAll();
+}
+
+function show(op) {
+  const icon = document.getElementById("icon");
+  const name = document.getElementById("name");
+
+  icon.src = getIcon(op);
+  icon.style.display = "block";
+  name.innerText = op;
+}
+
+function roll(type) {
+  let list = type === 'attacker' ? attackers : defenders;
+
+  if (list.length === 0) {
+    document.getElementById("name").innerText = "NEW CYCLE";
+    document.getElementById("icon").style.display = "none";
+    setTimeout(resetAll, 1000);
+    return;
+  }
+
+  let spins = 10;
+  let interval = setInterval(() => {
+    let random = list[Math.floor(Math.random() * list.length)];
+    show(random);
+  }, 80);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    const op = list.pop();
+    show(op);
+    updateCounter();
+    save();
+  }, 800);
+}
+
+function updateCounter() {
+  document.getElementById("counter").innerText =
+    `Attacker: ${attackers.length} | Defender: ${defenders.length}`;
+}
+
+function resetAll() {
+  attackers = shuffle([...attackersBase]);
+  defenders = shuffle([...defendersBase]);
+  document.getElementById("name").innerText = "READY";
+  document.getElementById("icon").style.display = "none";
+  updateCounter();
+  save();
+}
+
+load();
+updateCounter();
+
+</script>
+
+</body>
+</html>
